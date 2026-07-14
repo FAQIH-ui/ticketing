@@ -7,10 +7,9 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
-
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
-// Event routes
+// Event routes (public)
 Route::get('/events/{event}', [EventController::class, 'show'])->name('events.show');
 
 Route::get('/dashboard', [DashboardController::class, 'index'])->middleware(['auth', 'verified'])->name('dashboard');
@@ -21,6 +20,18 @@ Route::prefix('admin')->name('categories.')->middleware(['auth', 'verified'])->g
     Route::post('/categories', [CategoryController::class, 'store'])->name('store');
     Route::put('/categories/{id}', [CategoryController::class, 'update'])->name('update');
     Route::delete('/categories/{id}', [CategoryController::class, 'destroy'])->name('destroy');
+});
+
+// Event routes (admin) - DIUBAH name() nya menjadi admin.events. agar sinkron dengan Controller & Blade
+Route::prefix('admin')->name('admin.events.')->middleware(['auth', 'verified'])->group(function () {
+    Route::get('/events', [EventController::class, 'index'])->name('index');
+    Route::get('/events/create', [EventController::class, 'create'])->name('create');
+    Route::post('/events', [EventController::class, 'store'])->name('store');
+    Route::get('/events/{event}/edit', [EventController::class, 'edit'])->name('edit');
+    Route::put('/events/{event}', [EventController::class, 'update'])->name('update');
+    Route::delete('/events/{event}', [EventController::class, 'destroy'])->name('destroy');
+    
+    Route::post('/events/{event}/clone', [EventController::class, 'clone'])->name('clone');
 });
 
 Route::middleware('auth')->group(function () {
